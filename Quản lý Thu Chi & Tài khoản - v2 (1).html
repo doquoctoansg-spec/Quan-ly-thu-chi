@@ -1,0 +1,3027 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quản lý Thu Chi & Tài khoản</title>
+  <style>
+    /* =========================================================================
+       1. RESET & BIẾN MÀU (100% OFFLINE - KHÔNG DÙNG THƯ VIỆN NGOÀI)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --rose: #e11d48;
+      --rose-hover: #be123c;
+      --rose-soft: #fff1f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.18);
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 14px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    /* =========================================================================
+       2. LAYOUT & HEADER
+       ========================================================================= */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 0 8px;
+    }
+
+    .header-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .period-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0 10px;
+      min-height: 44px;
+    }
+
+    .period-box label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .period-box select {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      color: var(--text);
+      min-height: 42px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Buttons (tối thiểu 44px cho cảm ứng Android) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      transition: background-color 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
+    .btn-emerald:hover { background: var(--emerald-hover); }
+
+    .btn-rose {
+      background: var(--rose);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.25);
+    }
+    .btn-rose:hover { background: var(--rose-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-soft {
+      background: var(--bg);
+      color: var(--text);
+    }
+    .btn-soft:hover { background: var(--border); }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-lg {
+      min-height: 50px;
+      font-size: 15px;
+      border-radius: 14px;
+    }
+
+    /* Dropdown Dữ liệu */
+    .dropdown-wrap { position: relative; }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 245px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      z-index: 60;
+    }
+
+    .dropdown-menu.open { display: block; }
+
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dropdown-item:hover { background: var(--surface-alt); }
+    .dropdown-item.danger { color: var(--rose); }
+    .dropdown-item.primary { color: var(--primary); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      padding-top: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      border-radius: 10px 10px 0 0;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s, background-color 0.15s;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main */
+    .app-main { padding: 14px 0 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .section-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title { font-size: 16px; font-weight: 800; color: var(--text); }
+    .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* KPI Grid (Lưới 2 cột gọn đẹp ngay trên điện thoại) */
+    .kpi-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .kpi-card-primary { border-left: 4px solid var(--primary); }
+    .kpi-card-emerald { border-left: 4px solid var(--emerald); }
+    .kpi-card-amber   { border-left: 4px solid var(--amber); }
+    .kpi-card-rose    { border-left: 4px solid var(--rose); }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .kpi-value {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 6px;
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .kpi-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
+
+    /* Thẻ gộp Thu / Chi hôm nay */
+    .split-2-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .split-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .split-item-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .split-item-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .net-summary-bar {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Thẻ nổi bật TIỀN MẶT & TK CHÍNH trong Sổ Thu Chi */
+    .hero-balance-card {
+      background: linear-gradient(135deg, #2563eb 0%, #059669 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hero-balance-card.flash {
+      animation: syncPulse 0.7s ease;
+    }
+
+    @keyframes syncPulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); transform: scale(1.012); }
+      50% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); transform: scale(1); }
+      100% { box-shadow: var(--shadow-md); transform: scale(1); }
+    }
+
+    .hero-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.92;
+    }
+
+    .hero-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 2 Nút nhập nhanh gộp trên 1 hàng */
+    .quick-2-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Thanh lọc Sổ Thu Chi */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .text-emerald { color: var(--emerald); }
+    .text-rose { color: var(--rose); }
+    .text-primary { color: var(--primary); }
+    .text-amber { color: var(--amber); }
+    .text-muted { color: var(--text-muted); }
+
+    /* Two-column grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    /* Charts (Pure SVG & CSS) */
+    .donut-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .donut-svg-wrap {
+      position: relative;
+      width: 204px;
+      height: 204px;
+      flex-shrink: 0;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 16px;
+    }
+
+    .donut-center-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .donut-center-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .donut-legend { width: 100%; display: grid; grid-template-columns: 1fr; gap: 6px; }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .legend-dot { width: 11px; height: 11px; border-radius: 999px; flex-shrink: 0; }
+    .legend-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .legend-right { white-space: nowrap; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+    .bar-chart-list { display: flex; flex-direction: column; gap: 14px; }
+    .bar-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+    .bar-row-name { font-weight: 700; color: var(--text); }
+    .bar-row-nums { font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bar-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    .chart-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-thu { background: var(--emerald-soft); color: var(--emerald); border-color: #a7f3d0; }
+    .badge-chi { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
+    .badge-cat { background: #f1f5f9; color: #334155; border-color: #cbd5e1; font-size: 12px; padding: 3px 10px; }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border-color: #a7f3d0; }
+    .badge-today { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .badge-sync-on { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-sync-off { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+
+    .bank-vcb { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .bank-tcb { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .bank-mb  { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .bank-bidv { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
+    .bank-vpb { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .bank-tpb { background: #faf5ff; color: #7e22ce; border-color: #e9d5ff; }
+    .bank-acb { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+    .bank-ocb { background: #f0fdf4; color: #047857; border-color: #86efac; }
+    .bank-default { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+
+    /* Inputs */
+    .input, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 82px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text);
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Bộ chọn 2 nút gộp trong Modal Giao dịch */
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .type-toggle-btn {
+      min-height: 44px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+
+    .type-toggle-btn.active-chi {
+      background: var(--rose);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .type-toggle-btn.active-thu {
+      background: var(--emerald);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Lưới thẻ chip chọn Danh mục 1 chạm */
+    .cat-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-add-cat-inline {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cat-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .cat-chip {
+      min-height: 42px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+      line-height: 1.25;
+    }
+
+    .cat-chip.selected-chi {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+      font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.12);
+    }
+
+    .cat-chip.selected-thu {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+      font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.12);
+    }
+
+    .inline-add-cat-box {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .source-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e40af;
+    }
+
+    .checkbox-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      cursor: pointer;
+    }
+
+    .checkbox-card input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .form-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
+    /* Daily Grouped Transactions */
+    .daily-group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .daily-group-header {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .daily-group-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .daily-group-totals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tx-row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tx-row-item:last-child { border-bottom: none; }
+    .tx-row-main { min-width: 0; flex: 1; }
+    .tx-row-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .tx-row-note { font-size: 13px; color: var(--text-muted); word-break: break-word; }
+    .tx-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .tx-row-amount { font-weight: 800; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    .action-group { display: inline-flex; align-items: center; gap: 6px; }
+    .btn-link-edit {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn-link-del {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       3. THẺ DỌC TÀI KHOẢN & SỔ TIẾT KIỆM (HIỂN THỊ GHI CHÚ RÕ RÀNG RA NGOÀI)
+       ========================================================================= */
+    .acc-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .acc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .acc-card.is-sync {
+      border-left: 4px solid var(--primary);
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    }
+
+    .acc-card.is-saving {
+      border-left: 4px solid var(--amber);
+    }
+
+    .acc-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .acc-card-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .acc-card-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    .acc-card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .acc-card-balance-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .acc-card-balance {
+      font-size: 21px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+
+    .acc-card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+    }
+
+    /* Khung Ghi chú nổi bật ngay bên ngoài thẻ */
+    .note-box {
+      width: 100%;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 3.5px solid var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #451a03;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-box.is-sync-note {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      border-left-color: var(--primary);
+      color: #0c4a6e;
+    }
+
+    .note-box-label {
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    .note-empty-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--text-muted);
+      min-height: 40px;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .note-empty-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Khối tổng cộng tài khoản */
+    .acc-summary-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .acc-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .acc-summary-row.total {
+      padding-top: 8px;
+      margin-top: 2px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Tóm tắt Tài khoản & Tiết kiệm trên Tab Tổng quan */
+    .overview-acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .overview-acc-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .overview-acc-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .overview-acc-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .overview-acc-name {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .overview-acc-bal {
+      font-weight: 800;
+      font-size: 15px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Goals Grid */
+    .goals-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+    .goal-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .goal-name { font-weight: 800; font-size: 15px; color: var(--text); }
+    .goal-deadline { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .goal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 12px; }
+
+    .goal-stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      min-width: 0;
+    }
+
+    .goal-stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+    .goal-stat-val {
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-title { font-size: 17px; font-weight: 800; color: var(--text); }
+
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      font-size: 22px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-alt);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .money-preview { font-size: 12px; font-weight: 700; color: var(--primary); margin-top: 4px; min-height: 18px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      max-width: 92vw;
+      text-align: center;
+      pointer-events: none;
+    }
+    .toast.show { display: block; }
+    .empty-state { text-align: center; padding: 26px 12px; color: var(--text-muted); font-size: 13px; }
+
+    /* Responsive */
+    @media (min-width: 640px) {
+      .kpi-value { font-size: 20px; }
+      .goals-grid { grid-template-columns: repeat(2, 1fr); }
+      .donut-layout { flex-direction: row; align-items: center; }
+      .filter-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (min-width: 960px) {
+      .header-top { flex-direction: row; align-items: center; justify-content: space-between; }
+      .kpi-grid-6 { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .goals-grid { grid-template-columns: repeat(3, 1fr); }
+      .filter-grid { grid-template-columns: auto 220px 1fr; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="header-brand-row">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+                <path d="M16 12h.01"></path>
+                <path d="M2 10h20"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title">Quản lý Thu Chi & Tài khoản</div>
+              <div class="brand-sub">100% Offline • Đơn vị VNĐ</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddTxHeader">+ Thêm</button>
+        </div>
+
+        <div class="header-controls">
+          <div class="period-box">
+            <select id="globalMonthFilter" aria-label="Chọn tháng"></select>
+          </div>
+
+          <div class="dropdown-wrap" id="dataDropdownWrap">
+            <button type="button" class="btn btn-outline" id="btnDataMenu">Dữ liệu ▾</button>
+            <div class="dropdown-menu" id="dataMenu">
+              <button type="button" class="dropdown-item" data-action="export-csv">📊 Xuất CSV (Excel)</button>
+              <button type="button" class="dropdown-item" data-action="backup-json">💾 Sao lưu JSON</button>
+              <button type="button" class="dropdown-item" data-action="restore-json">📂 Khôi phục JSON</button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item primary" data-action="load-sample">🔄 Nạp dữ liệu mẫu</button>
+              <button type="button" class="dropdown-item danger" data-action="clear-all">🧹 Xóa trắng dữ liệu</button>
+            </div>
+            <input type="file" id="jsonFileInput" accept=".json" class="hidden" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Tabs -->
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="overview">Tổng quan</button>
+        <button type="button" class="tab-btn" data-tab="transactions">Sổ Thu Chi</button>
+        <button type="button" class="tab-btn" data-tab="accounts">Tài khoản & Tiết kiệm</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="app-main">
+    <div class="container">
+
+      <!-- TAB 1: TỔNG QUAN -->
+      <section id="panel-overview" class="tab-panel active">
+        <div class="section-stack">
+          <!-- 6 Thẻ KPI (Lưới 2 cột trên điện thoại) -->
+          <div class="kpi-grid-6">
+            <div class="kpi-card kpi-card-primary">
+              <div class="kpi-label text-primary">Tổng tài sản hiện có</div>
+              <div class="kpi-value text-primary" id="kpiTotalAssets">0 ₫</div>
+              <div class="kpi-meta">Tiền mặt & TK chính + Sổ tiết kiệm</div>
+            </div>
+
+            <div class="kpi-card kpi-card-emerald">
+              <div class="kpi-label text-emerald">Tiền mặt & TK chính</div>
+              <div class="kpi-value text-emerald" id="kpiMainWallet">0 ₫</div>
+              <div class="kpi-meta">🔄 Tự đồng bộ khi Thu / Chi</div>
+            </div>
+
+            <div class="kpi-card kpi-card-amber">
+              <div class="kpi-label text-amber">Tổng sổ tiết kiệm</div>
+              <div class="kpi-value text-amber" id="kpiSavingsTotal">0 ₫</div>
+              <div class="kpi-meta">🔒 Độc lập với Sổ Thu Chi</div>
+            </div>
+
+            <div class="kpi-card kpi-card-emerald">
+              <div class="kpi-label">Tổng thu nhập (<span class="kpi-period-text"></span>)</div>
+              <div class="kpi-value text-emerald" id="kpiIncome">+0 ₫</div>
+              <div class="kpi-meta">Tất cả khoản thu trong kỳ</div>
+            </div>
+
+            <div class="kpi-card kpi-card-rose">
+              <div class="kpi-label">Tổng chi tiêu (<span class="kpi-period-text"></span>)</div>
+              <div class="kpi-value text-rose" id="kpiExpense">-0 ₫</div>
+              <div class="kpi-meta">Tất cả khoản chi trong kỳ</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Chênh lệch Thu - Chi (<span class="kpi-period-text"></span>)</div>
+              <div class="kpi-value" id="kpiNet">0 ₫</div>
+              <div class="kpi-meta">Thu nhập trừ Chi tiêu</div>
+            </div>
+          </div>
+
+          <!-- 3 Biểu đồ SVG/CSS thuần 100% offline -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Cơ cấu Chi tiêu theo Danh mục</div>
+                  <div class="card-sub">Phân bổ các khoản chi trong kỳ đang chọn</div>
+                </div>
+              </div>
+              <div id="expenseCategoryDonut"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">So sánh Thu nhập & Chi tiêu</div>
+                  <div class="card-sub">Tỷ lệ dòng tiền trong kỳ đang chọn</div>
+                </div>
+              </div>
+              <div id="incomeExpenseBars"></div>
+
+              <div class="chart-divider"></div>
+
+              <div class="card-header" style="margin-bottom: 10px;">
+                <div>
+                  <div class="card-title">Cơ cấu nguồn tiền</div>
+                  <div class="card-sub">Tiền mặt & TK chính so với Tổng Sổ tiết kiệm</div>
+                </div>
+              </div>
+              <div id="assetStructureBars"></div>
+            </div>
+          </div>
+
+          <!-- Tóm tắt Tài khoản & Tiết kiệm (có hiển thị Ghi chú ngay ra ngoài) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Tóm tắt Tài khoản & Tiết kiệm</div>
+                <div class="card-sub">Xem nhanh số dư, ngân hàng và ghi chú của từng nguồn tiền</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btnGoAccountsTab">Quản lý chi tiết →</button>
+            </div>
+            <div id="overviewAccountsSummary" class="overview-acc-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SỔ THU CHI -->
+      <section id="panel-transactions" class="tab-panel">
+        <div class="section-stack">
+          <!-- Thẻ 1: TIỀN MẶT & TK CHÍNH -->
+          <div class="hero-balance-card" id="heroMainCard">
+            <div class="hero-label">TIỀN MẶT & TK CHÍNH</div>
+            <div class="hero-value" id="heroMainBalance">0 ₫</div>
+            <div class="hero-sub">
+              <span>🔄 Tự đồng bộ khi Thu / Chi</span>
+              <span id="heroBankTag"></span>
+            </div>
+          </div>
+
+          <!-- Thẻ 2: Gộp chung THU / CHI HÔM NAY -->
+          <div class="card">
+            <div class="kpi-label" id="todayCardTitle">THU / CHI HÔM NAY</div>
+            <div class="split-2-box">
+              <div class="split-item">
+                <div class="split-item-label">Thu hôm nay</div>
+                <div class="split-item-val text-emerald" id="todayIncomeVal">+0 ₫</div>
+              </div>
+              <div class="split-item">
+                <div class="split-item-label">Chi hôm nay</div>
+                <div class="split-item-val text-rose" id="todayExpenseVal">-0 ₫</div>
+              </div>
+            </div>
+            <div class="net-summary-bar">
+              <span class="text-muted">Chênh lệch hôm nay</span>
+              <span id="todayNetVal">0 ₫</span>
+            </div>
+          </div>
+
+          <!-- 2 Nút nhập nhanh to, dễ bấm -->
+          <div class="quick-2-grid">
+            <button type="button" class="btn btn-rose btn-lg" id="btnQuickExpense">- Chi tiêu</button>
+            <button type="button" class="btn btn-emerald btn-lg" id="btnQuickIncome">+ Thu nhập</button>
+          </div>
+
+          <!-- Thanh lọc gọn: Loại + Danh mục + Tìm kiếm -->
+          <div class="card">
+            <div class="filter-grid">
+              <div class="chip-group" id="filterChips">
+                <button type="button" class="chip-btn active" data-filter-type="">Tất cả</button>
+                <button type="button" class="chip-btn" data-filter-type="Chi">Chi tiêu</button>
+                <button type="button" class="chip-btn" data-filter-type="Thu">Thu nhập</button>
+              </div>
+              <select id="filterCategory" class="select"></select>
+              <input type="text" id="filterSearch" class="input" placeholder="Tìm theo danh mục hoặc ghi chú..." />
+            </div>
+          </div>
+
+          <!-- Danh sách giao dịch gom nhóm theo từng ngày -->
+          <div id="dailyTxGroups" class="section-stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TÀI KHOẢN & TIẾT KIỆM -->
+      <section id="panel-accounts" class="tab-panel">
+        <div class="section-stack">
+          <!-- Phần 1: Danh sách Tài khoản & Sổ tiết kiệm dạng thẻ dọc (Ghi chú hiện rõ ra ngoài) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Tài khoản & Sổ tiết kiệm</div>
+                <div class="card-sub">Ghi chú hiển thị rõ ngay ngoài thẻ • Không cần cuộn ngang</div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btnAddAccount">+ Thêm sổ tiết kiệm</button>
+            </div>
+            <div id="accountsCardList" class="acc-cards-list"></div>
+            <div id="accountsSummaryBox"></div>
+          </div>
+
+          <!-- Phần 2: Mục tiêu tiết kiệm -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Mục tiêu tiết kiệm</div>
+                <div class="card-sub">Theo dõi tiến độ các khoản tích lũy dài hạn</div>
+              </div>
+              <button type="button" class="btn btn-emerald" id="btnAddGoal">+ Thêm mục tiêu</button>
+            </div>
+            <div id="goalsGrid" class="goals-grid"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal Thêm / Sửa Giao dịch -->
+  <div id="txModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="txModalTitle">Thêm giao dịch</div>
+        <button type="button" class="modal-close" data-close-modal="txModal">&times;</button>
+      </div>
+      <form id="txForm">
+        <input type="hidden" id="txId" />
+        <input type="hidden" id="txType" value="Chi" />
+        <input type="hidden" id="txCategory" value="" />
+
+        <div class="form-group">
+          <div class="type-toggle">
+            <button type="button" class="type-toggle-btn active-chi" id="btnTypeChi" data-set-type="Chi">- Chi tiêu</button>
+            <button type="button" class="type-toggle-btn" id="btnTypeThu" data-set-type="Thu">+ Thu nhập</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="cat-header-row">
+            <span class="form-label" style="margin-bottom:0;">Chọn danh mục</span>
+            <button type="button" class="btn-add-cat-inline" id="btnToggleAddCat">+ Tự thêm danh mục</button>
+          </div>
+          <div id="catChipGrid" class="cat-chip-grid"></div>
+          <div id="inlineAddCatBox" class="inline-add-cat-box hidden">
+            <input type="text" id="newCatInput" class="input" placeholder="Nhập tên danh mục mới..." />
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveNewCat">Thêm</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="txAmount">Số tiền (VNĐ)</label>
+          <input type="number" step="1" min="0" inputmode="numeric" id="txAmount" class="input" placeholder="VD: 150000" required />
+          <div class="money-preview" id="txAmountPreview"></div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="txDate">Ngày giao dịch</label>
+            <input type="date" id="txDate" class="input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="txNote">Ghi chú (tùy chọn)</label>
+            <input type="text" id="txNote" class="input" placeholder="VD: Phở bò, đổ xăng..." />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="source-pill">
+            <span id="txSourceText">Nguồn tiền: Tiền mặt & TK chính</span>
+            <span>🔄 Tự đồng bộ</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" data-close-modal="txModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu giao dịch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa Tài khoản (Không có cột Loại, có dropdown đầy đủ ngân hàng VN + textarea Ghi chú) -->
+  <div id="accModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="accModalTitle">Thêm tài khoản</div>
+        <button type="button" class="modal-close" data-close-modal="accModal">&times;</button>
+      </div>
+      <form id="accForm">
+        <input type="hidden" id="accId" />
+        <div class="form-group">
+          <label class="form-label" for="accName">Tên tài khoản</label>
+          <input type="text" id="accName" class="input" placeholder="VD: Sổ tiết kiệm, Tiền mặt & TK chính..." required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="accBankSelect">Tên ngân hàng</label>
+          <select id="accBankSelect" class="select">
+            <option value="">Không chọn ngân hàng</option>
+            <option value="Vietcombank">Vietcombank</option>
+            <option value="Techcombank">Techcombank</option>
+            <option value="MB Bank">MB Bank</option>
+            <option value="BIDV">BIDV</option>
+            <option value="VietinBank">VietinBank</option>
+            <option value="ACB">ACB</option>
+            <option value="VPBank">VPBank</option>
+            <option value="OCB">OCB</option>
+            <option value="Sacombank">Sacombank</option>
+            <option value="Agribank">Agribank</option>
+            <option value="TPBank">TPBank</option>
+            <option value="VIB">VIB</option>
+            <option value="HDBank">HDBank</option>
+            <option value="SHB">SHB</option>
+            <option value="MSB">MSB</option>
+            <option value="Eximbank">Eximbank</option>
+            <option value="SeABank">SeABank</option>
+            <option value="Nam A Bank">Nam A Bank</option>
+            <option value="Cake">Cake</option>
+            <option value="Timo">Timo</option>
+            <option value="__OTHER__">Khác (tự nhập tên ngân hàng)...</option>
+          </select>
+        </div>
+
+        <div class="form-group hidden" id="accCustomBankGroup">
+          <label class="form-label" for="accCustomBankInput">Nhập tên ngân hàng khác</label>
+          <input type="text" id="accCustomBankInput" class="input" placeholder="VD: KienlongBank, Bac A Bank..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="accInitial">Số dư ban đầu (VNĐ)</label>
+          <input type="number" step="1" min="0" inputmode="numeric" id="accInitial" class="input" placeholder="VD: 165303036" required />
+          <div class="money-preview" id="accInitialPreview"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="accNote">Ghi chú (hiện ngay bên ngoài thẻ)</label>
+          <textarea id="accNote" class="textarea" rows="3" placeholder="VD: Kỳ hạn 6 tháng, lãi 5.5%/năm, đáo hạn 27/06/2027..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <input type="hidden" id="accSyncWithLedger" value="false" />
+          <div class="checkbox-card" id="accSyncInfoBox" style="cursor: default;">
+            <div>
+              <div id="accSyncInfoTitle" style="font-weight: 700; font-size: 13px; color: var(--text);">🔒 Sổ tiết kiệm độc lập</div>
+              <div id="accSyncInfoDesc" class="form-hint">
+                Số dư độc lập hoàn toàn, không bị thay đổi khi nhập giao dịch trong Sổ Thu Chi.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" data-close-modal="accModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu tài khoản</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Mục tiêu tiết kiệm -->
+  <div id="goalModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="goalModalTitle">Thêm mục tiêu tiết kiệm</div>
+        <button type="button" class="modal-close" data-close-modal="goalModal">&times;</button>
+      </div>
+      <form id="goalForm">
+        <input type="hidden" id="goalId" />
+        <div class="form-group">
+          <label class="form-label" for="goalName">Tên mục tiêu</label>
+          <input type="text" id="goalName" class="input" placeholder="VD: Quỹ khẩn cấp 6 tháng" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="goalTarget">Mục tiêu (VNĐ)</label>
+            <input type="number" step="1" min="0" inputmode="numeric" id="goalTarget" class="input" required />
+            <div class="money-preview" id="goalTargetPreview"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalSaved">Đã tiết kiệm (VNĐ)</label>
+            <input type="number" step="1" min="0" inputmode="numeric" id="goalSaved" class="input" required />
+            <div class="money-preview" id="goalSavedPreview"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goalDeadline">Hạn dự kiến</label>
+          <input type="date" id="goalDeadline" class="input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goalNote">Ghi chú</label>
+          <textarea id="goalNote" class="textarea" rows="2" placeholder="VD: Gửi góp mỗi tháng 2 triệu..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" data-close-modal="goalModal">Hủy</button>
+          <button type="submit" class="btn btn-emerald">Lưu mục tiêu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Nạp nhanh vào Mục tiêu tiết kiệm -->
+  <div id="topupModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="modal-header">
+        <div class="modal-title" id="topupModalTitle">Nạp thêm vào mục tiêu</div>
+        <button type="button" class="modal-close" data-close-modal="topupModal">&times;</button>
+      </div>
+      <form id="topupForm">
+        <input type="hidden" id="topupGoalId" />
+        <div class="form-group">
+          <label class="form-label" for="topupAmount">Số tiền nạp thêm (VNĐ)</label>
+          <input type="number" step="1" min="1" inputmode="numeric" id="topupAmount" class="input" placeholder="VD: 2000000" required />
+          <div class="money-preview" id="topupAmountPreview"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" data-close-modal="topupModal">Hủy</button>
+          <button type="submit" class="btn btn-emerald">+ Nạp ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Xác nhận tùy chỉnh (KHÔNG DÙNG confirm/alert) -->
+  <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width: 380px;">
+      <div class="modal-header" style="margin-bottom: 10px;">
+        <div class="modal-title" id="confirmTitle">Xác nhận</div>
+        <button type="button" class="modal-close" data-close-modal="confirmModal">&times;</button>
+      </div>
+      <p id="confirmMessage" style="font-size: 14px; color: var(--text-muted); margin-bottom: 18px;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft" data-close-modal="confirmModal">Hủy</button>
+        <button type="button" class="btn btn-rose" id="btnConfirmOk">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. CẤU HÌNH DANH MỤC MẶC ĐỊNH & LƯU TRỮ AN TOÀN (V6 + KẾ THỪA V5..V2)
+      // =======================================================================
+      var STORAGE_KEY = 'personal_finance_vn_v6';
+      var LEGACY_KEYS = [
+        'personal_finance_vn_v5',
+        'personal_finance_vn_v4',
+        'personal_finance_vn_v3',
+        'personal_finance_vn_v2'
+      ];
+
+      var DEFAULT_EXPENSE_CATS = [
+        '🍜 Ăn uống',
+        '🛒 Đi chợ / Siêu thị',
+        '⛽ Xăng xe / Di chuyển',
+        '⚡ Điện / Nước / Mạng',
+        '🏠 Tiền nhà / Gia đình',
+        '☕ Cà phê / Giải trí',
+        '🛍️ Mua sắm',
+        '💊 Sức khỏe / Thuốc',
+        '🎁 Hiếu hỉ / Quà tặng',
+        '🔧 Sửa chữa / Phát sinh',
+        '📌 Chi khác'
+      ];
+
+      var DEFAULT_INCOME_CATS = [
+        '💼 Lương chính',
+        '💵 Hoa hồng / Doanh số',
+        '🎁 Thưởng / Phụ cấp',
+        '📈 Thu nhập phụ',
+        '🏦 Lãi tiết kiệm / Đầu tư',
+        '🤝 Thu nợ / Hoàn tiền',
+        '📌 Thu khác'
+      ];
+
+      var VN_BANKS = [
+        'Vietcombank', 'Techcombank', 'MB Bank', 'BIDV', 'VietinBank',
+        'ACB', 'VPBank', 'OCB', 'Sacombank', 'Agribank', 'TPBank',
+        'VIB', 'HDBank', 'SHB', 'MSB', 'Eximbank', 'SeABank',
+        'Nam A Bank', 'Cake', 'Timo'
+      ];
+
+      var CHART_COLORS = [
+        '#e11d48', '#2563eb', '#d97706', '#059669', '#7c3aed',
+        '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4f46e5', '#64748b'
+      ];
+
+      var memoryFallback = null;
+      var storageBlocked = false;
+
+      var currentTab = 'overview';
+      var selectedMonth = getTodayISO().slice(0, 7);
+      var filterTypeChip = '';
+      var pendingConfirmFn = null;
+      var toastTimer = null;
+
+      function $(id) { return document.getElementById(id); }
+
+      function getTodayISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function safeGetStorage(key) {
+        try {
+          if (window.localStorage) return window.localStorage.getItem(key);
+        } catch (err) {
+          storageBlocked = true;
+        }
+        return key === STORAGE_KEY ? memoryFallback : null;
+      }
+
+      function safeSetStorage(key, value) {
+        if (key === STORAGE_KEY) memoryFallback = value;
+        try {
+          if (window.localStorage) window.localStorage.setItem(key, value);
+        } catch (err) {
+          storageBlocked = true;
+        }
+      }
+
+      function isSavingName(name) {
+        var lower = String(name || '').toLowerCase();
+        return lower.indexOf('tiết kiệm') !== -1 || lower.indexOf('tiet kiem') !== -1;
+      }
+
+      function isMainWalletCandidate(acc) {
+        var name = String(acc.name || '').trim();
+        var lower = name.toLowerCase();
+        var oldType = String(acc.type || '').toLowerCase();
+
+        // Nếu là sổ tiết kiệm thì giữ độc lập, không gộp
+        if (isSavingName(name) || oldType.indexOf('tiết kiệm') !== -1 || oldType.indexOf('tiet kiem') !== -1) {
+          return false;
+        }
+
+        // Các tài khoản bật tự đồng bộ với Sổ Thu Chi đều gộp chung vào Tiền mặt & TK chính
+        if (acc.syncWithLedger === true || acc.autoSync === true || acc.syncEnabled === true) {
+          return true;
+        }
+
+        // Tự động nhận diện các mục Tiền mặt / TK chính bị tách riêng để gộp chung luôn
+        var mainPatterns = [
+          'tiền mặt', 'tien mat',
+          'tk chính', 'tk chinh',
+          'tài khoản chính', 'tai khoan chinh',
+          'tk thanh toán', 'tài khoản thanh toán',
+          'ví tiền', 'vi tien'
+        ];
+        for (var i = 0; i < mainPatterns.length; i++) {
+          if (lower.indexOf(mainPatterns[i]) !== -1) return true;
+        }
+
+        // Dữ liệu đời cũ chưa có cờ syncWithLedger
+        if (typeof acc.syncWithLedger !== 'boolean' && typeof acc.autoSync !== 'boolean' && typeof acc.syncEnabled !== 'boolean') {
+          return true;
+        }
+
+        return false;
+      }
+
+      function createSampleData() {
+        var today = getTodayISO();
+        var ym = today.slice(0, 7);
+        var d1 = ym + '-01';
+        var d5 = ym + '-05';
+        var d12 = ym + '-12';
+        var d18 = ym + '-18';
+        return {
+          categories: {
+            Chi: DEFAULT_EXPENSE_CATS.slice(),
+            Thu: DEFAULT_INCOME_CATS.slice()
+          },
+          accounts: [
+            { id: 'acc_main', name: 'Tiền mặt & TK chính', bankName: 'Vietcombank', initialBalance: 24500000, syncWithLedger: true, note: 'Nguồn tiền chi tiêu hằng ngày (tiền mặt + tài khoản thanh toán)' },
+            { id: 'acc_saving_1', name: 'Sổ tiết kiệm', bankName: 'OCB', initialBalance: 165303036, syncWithLedger: false, note: 'Kỳ hạn 12 tháng, lãi suất 5.8%/năm\nĐáo hạn dự kiến: 27/12/2027' },
+            { id: 'acc_saving_2', name: 'Tiết kiệm dự phòng', bankName: 'VPBank', initialBalance: 45000000, syncWithLedger: false, note: 'Quỹ dự phòng khẩn cấp, gửi kỳ hạn 6 tháng' }
+          ],
+          transactions: [
+            { id: 'tx_1', date: d1, type: 'Thu', category: '💼 Lương chính', accountId: 'acc_main', note: 'Lương tháng', amount: 22000000 },
+            { id: 'tx_2', date: d5, type: 'Chi', category: '🏠 Tiền nhà / Gia đình', accountId: 'acc_main', note: 'Tiền thuê nhà', amount: 4500000 },
+            { id: 'tx_3', date: d5, type: 'Chi', category: '⚡ Điện / Nước / Mạng', accountId: 'acc_main', note: 'Hóa đơn điện nước internet', amount: 1150000 },
+            { id: 'tx_4', date: d12, type: 'Chi', category: '🛒 Đi chợ / Siêu thị', accountId: 'acc_main', note: 'Đi siêu thị cuối tuần', amount: 1650000 },
+            { id: 'tx_5', date: d18, type: 'Thu', category: '🎁 Thưởng / Phụ cấp', accountId: 'acc_main', note: 'Thưởng hoàn thành dự án', amount: 3500000 },
+            { id: 'tx_6', date: d18, type: 'Chi', category: '🛍️ Mua sắm', accountId: 'acc_main', note: 'Mua đồ dùng cá nhân', amount: 1200000 },
+            { id: 'tx_7', date: today, type: 'Chi', category: '🍜 Ăn uống', accountId: 'acc_main', note: 'Ăn sáng & cơm trưa', amount: 115000 },
+            { id: 'tx_8', date: today, type: 'Chi', category: '⛽ Xăng xe / Di chuyển', accountId: 'acc_main', note: 'Đổ xăng đầy bình', amount: 95000 },
+            { id: 'tx_9', date: today, type: 'Chi', category: '☕ Cà phê / Giải trí', accountId: 'acc_main', note: 'Cà phê với bạn', amount: 65000 }
+          ],
+          savingsGoals: [
+            { id: 'goal_1', name: 'Quỹ khẩn cấp 6 tháng', targetAmount: 200000000, savedAmount: 165303036, deadline: '2027-06-30', note: 'Gửi tiết kiệm OCB kỳ hạn 12 tháng, hạn chế rút trước hạn' },
+            { id: 'goal_2', name: 'Du lịch gia đình', targetAmount: 15000000, savedAmount: 6500000, deadline: '2027-03-31', note: 'Dự kiến đi Đà Lạt cuối quý 1' }
+          ]
+        };
+      }
+
+      // Chuẩn hóa & luôn gộp chung Tiền mặt + TK chính thành 1 mục duy nhất (kể cả dữ liệu v6, bản cũ hoặc file JSON khôi phục)
+      function normalizeState(raw) {
+        var def = createSampleData();
+        if (!raw || typeof raw !== 'object') return def;
+
+        var categories = {
+          Chi: (raw.categories && Array.isArray(raw.categories.Chi) && raw.categories.Chi.length > 0)
+            ? raw.categories.Chi.slice()
+            : DEFAULT_EXPENSE_CATS.slice(),
+          Thu: (raw.categories && Array.isArray(raw.categories.Thu) && raw.categories.Thu.length > 0)
+            ? raw.categories.Thu.slice()
+            : DEFAULT_INCOME_CATS.slice()
+        };
+
+        var rawAccounts = Array.isArray(raw.accounts) && raw.accounts.length > 0 ? raw.accounts : def.accounts;
+        var rawTxs = Array.isArray(raw.transactions) ? raw.transactions : [];
+        var rawGoals = Array.isArray(raw.savingsGoals) ? raw.savingsGoals : def.savingsGoals;
+
+        var syncList = [];
+        var indepList = [];
+        rawAccounts.forEach(function (a) {
+          if (isMainWalletCandidate(a)) syncList.push(a);
+          else indepList.push(a);
+        });
+
+        var accounts = [];
+        var mergedIds = {};
+        var sumInitial = 0;
+        var bankList = [];
+        var noteList = [];
+
+        syncList.forEach(function (a) {
+          if (a.id != null) mergedIds[String(a.id)] = true;
+          sumInitial += parseInt(a.initialBalance, 10) || 0;
+          var b = String(a.bankName || '').trim();
+          if (b && bankList.indexOf(b) === -1) bankList.push(b);
+          var n = String(a.note || '').trim();
+          if (n && noteList.indexOf(n) === -1) noteList.push(n);
+        });
+
+        var unifiedName = 'Tiền mặt & TK chính';
+        if (syncList.length === 1) {
+          var singleName = String(syncList[0].name || '').trim();
+          var singleLower = singleName.toLowerCase();
+          var isSplitLabel = (
+            singleLower === 'tiền mặt' || singleLower === 'tien mat' ||
+            singleLower === 'ví tiền mặt' || singleLower === 'vi tien mat' ||
+            singleLower === 'tk chính' || singleLower === 'tk chinh' ||
+            singleLower === 'tài khoản chính' || singleLower === 'tai khoan chinh'
+          );
+          if (singleName && !isSplitLabel) {
+            unifiedName = singleName;
+          }
+        }
+
+        accounts.push({
+          id: 'acc_main',
+          name: unifiedName,
+          bankName: bankList.join(', '),
+          initialBalance: sumInitial,
+          syncWithLedger: true,
+          note: noteList.join('\n')
+        });
+
+        indepList.forEach(function (a) {
+          accounts.push({
+            id: String(a.id || ('acc_' + Date.now() + Math.random())),
+            name: String(a.name || 'Sổ tiết kiệm'),
+            bankName: String(a.bankName || ''),
+            initialBalance: parseInt(a.initialBalance, 10) || 0,
+            syncWithLedger: false,
+            note: String(a.note || '')
+          });
+        });
+
+        var transactions = [];
+        rawTxs.forEach(function (t) {
+          var txType = String(t.type || 'Chi');
+          if (txType !== 'Thu' && txType !== 'Chi') return;
+
+          var accId = String(t.accountId || 'acc_main');
+          if (mergedIds[accId] || accId !== 'acc_main') accId = 'acc_main';
+
+          var cat = String(t.category || '').trim();
+          if (!cat) cat = txType === 'Thu' ? '📌 Thu khác' : '📌 Chi khác';
+
+          transactions.push({
+            id: String(t.id || ('tx_' + Date.now() + Math.random())),
+            date: String(t.date || getTodayISO()),
+            type: txType,
+            category: cat,
+            accountId: accId,
+            note: String(t.note != null ? t.note : (t.description || '')).trim(),
+            amount: parseInt(t.amount, 10) || 0
+          });
+        });
+
+        var savingsGoals = rawGoals.map(function (g) {
+          return {
+            id: String(g.id || ('goal_' + Date.now() + Math.random())),
+            name: String(g.name || 'Mục tiêu'),
+            targetAmount: parseInt(g.targetAmount, 10) || 0,
+            savedAmount: parseInt(g.savedAmount, 10) || 0,
+            deadline: String(g.deadline || '2027-12-31'),
+            note: String(g.note || '')
+          };
+        });
+
+        return {
+          categories: categories,
+          accounts: accounts,
+          transactions: transactions,
+          savingsGoals: savingsGoals
+        };
+      }
+
+      var state = (function () {
+        var savedV6 = safeGetStorage(STORAGE_KEY);
+        if (savedV6) {
+          try {
+            var normalizedV6 = normalizeState(JSON.parse(savedV6));
+            safeSetStorage(STORAGE_KEY, JSON.stringify(normalizedV6));
+            return normalizedV6;
+          } catch (e) {}
+        }
+        for (var i = 0; i < LEGACY_KEYS.length; i++) {
+          var legacyRaw = safeGetStorage(LEGACY_KEYS[i]);
+          if (legacyRaw) {
+            try {
+              var migrated = normalizeState(JSON.parse(legacyRaw));
+              safeSetStorage(STORAGE_KEY, JSON.stringify(migrated));
+              return migrated;
+            } catch (e) {}
+          }
+        }
+        var def = createSampleData();
+        safeSetStorage(STORAGE_KEY, JSON.stringify(def));
+        return def;
+      })();
+
+      function saveState() {
+        safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      // =======================================================================
+      // 2. TIỆN ÍCH ĐỊNH DẠNG & TÍNH TOÁN
+      // =======================================================================
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function parseMoney(val) {
+        var digits = String(val == null ? '' : val).replace(/[^\d]/g, '');
+        if (!digits) return 0;
+        var num = parseInt(digits, 10);
+        return isNaN(num) ? 0 : num;
+      }
+
+      function formatVND(num) {
+        var n = Math.round(Number(num) || 0);
+        var sign = n < 0 ? '-' : '';
+        var abs = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return sign + abs + ' ₫';
+      }
+
+      function formatDateVN(iso) {
+        if (!iso || iso.length < 10) return iso || '';
+        var p = iso.split('-');
+        return p[2] + '/' + p[1] + '/' + p[0];
+      }
+
+      function formatMonthLabel(ym) {
+        if (ym === 'ALL') return 'Tất cả thời gian';
+        var p = ym.split('-');
+        return p.length === 2 ? ('Tháng ' + parseInt(p[1], 10) + '/' + p[0]) : ym;
+      }
+
+      function bindMoneyPreview(inputId, previewId) {
+        var inp = $(inputId);
+        var prev = $(previewId);
+        if (!inp || !prev) return;
+        function update() {
+          prev.textContent = inp.value !== '' ? ('= ' + formatVND(parseMoney(inp.value))) : '';
+        }
+        inp.addEventListener('input', update);
+        update();
+      }
+
+      function showToast(msg) {
+        var el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+      }
+
+      function getSyncedAccounts() {
+        return state.accounts.filter(function (a) { return a.syncWithLedger === true; });
+      }
+
+      function getBankBadgeClass(bankName) {
+        var map = {
+          'Vietcombank': 'bank-vcb', 'Techcombank': 'bank-tcb', 'MB Bank': 'bank-mb',
+          'BIDV': 'bank-bidv', 'VPBank': 'bank-vpb', 'TPBank': 'bank-tpb',
+          'ACB': 'bank-acb', 'OCB': 'bank-ocb'
+        };
+        return map[bankName] || 'bank-default';
+      }
+
+      function renderBankBadge(bankName) {
+        if (!bankName) return '';
+        return '<span class="badge ' + getBankBadgeClass(bankName) + '">' + escapeHtml(bankName) + '</span>';
+      }
+
+      function renderSyncBadge(syncWithLedger) {
+        return syncWithLedger
+          ? '<span class="badge badge-sync-on">🔄 Tự đồng bộ</span>'
+          : '<span class="badge badge-sync-off">🔒 Sổ tiết kiệm độc lập</span>';
+      }
+
+      function computeAccountStats() {
+        var map = {};
+        state.accounts.forEach(function (acc) {
+          var initBal = parseInt(acc.initialBalance, 10) || 0;
+          map[acc.id] = {
+            id: acc.id,
+            name: acc.name,
+            bankName: acc.bankName || '',
+            initialBalance: initBal,
+            syncWithLedger: acc.syncWithLedger === true,
+            note: acc.note || '',
+            totalIn: 0,
+            totalOut: 0,
+            currentBalance: initBal
+          };
+        });
+
+        var syncedList = getSyncedAccounts();
+        var defaultSyncId = syncedList.length > 0 ? syncedList[0].id : null;
+
+        state.transactions.forEach(function (tx) {
+          var amt = parseInt(tx.amount, 10) || 0;
+          var target = map[tx.accountId];
+          if ((!target || !target.syncWithLedger) && defaultSyncId) {
+            target = map[defaultSyncId];
+          }
+          if (target && target.syncWithLedger) {
+            if (tx.type === 'Thu') {
+              target.totalIn += amt;
+              target.currentBalance += amt;
+            } else if (tx.type === 'Chi') {
+              target.totalOut += amt;
+              target.currentBalance -= amt;
+            }
+          }
+        });
+
+        return state.accounts.map(function (acc) { return map[acc.id]; });
+      }
+
+      function getMonthTransactions() {
+        if (selectedMonth === 'ALL') return state.transactions.slice();
+        return state.transactions.filter(function (tx) {
+          return tx.date && tx.date.indexOf(selectedMonth) === 0;
+        });
+      }
+
+      // =======================================================================
+      // 3. BỘ CHỌN KỲ & ĐIỀU HƯỚNG TAB
+      // =======================================================================
+      function renderMonthOptions() {
+        var sel = $('globalMonthFilter');
+        var set = {};
+        set[getTodayISO().slice(0, 7)] = true;
+        if (selectedMonth && selectedMonth !== 'ALL') set[selectedMonth] = true;
+        state.transactions.forEach(function (tx) {
+          if (tx.date && tx.date.length >= 7) set[tx.date.slice(0, 7)] = true;
+        });
+
+        var months = Object.keys(set).sort().reverse();
+        var html = months.map(function (m) {
+          return '<option value="' + escapeHtml(m) + '">' + escapeHtml(formatMonthLabel(m)) + '</option>';
+        }).join('');
+        html += '<option value="ALL">Tất cả thời gian</option>';
+        sel.innerHTML = html;
+        sel.value = selectedMonth;
+      }
+
+      function switchTab(tabName) {
+        currentTab = tabName;
+        var btns = document.querySelectorAll('.tab-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tabName);
+        }
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var j = 0; j < panels.length; j++) {
+          panels[j].classList.toggle('active', panels[j].id === 'panel-' + tabName);
+        }
+      }
+
+      // =======================================================================
+      // 4. TAB 1: TỔNG QUAN (KPI + 3 BIỂU ĐỒ SVG/CSS + TÓM TẮT TÀI KHOẢN)
+      // =======================================================================
+      function renderOverview() {
+        var accStats = computeAccountStats();
+        var monthTxs = getMonthTransactions();
+
+        var mainWallet = 0;
+        var savingsTotal = 0;
+        accStats.forEach(function (a) {
+          if (a.syncWithLedger) mainWallet += a.currentBalance;
+          else savingsTotal += a.currentBalance;
+        });
+        var totalAssets = mainWallet + savingsTotal;
+
+        var income = 0;
+        var expense = 0;
+        var catExpenseMap = {};
+        monthTxs.forEach(function (tx) {
+          var amt = parseInt(tx.amount, 10) || 0;
+          if (tx.type === 'Thu') {
+            income += amt;
+          } else if (tx.type === 'Chi') {
+            expense += amt;
+            var c = tx.category || '📌 Chi khác';
+            catExpenseMap[c] = (catExpenseMap[c] || 0) + amt;
+          }
+        });
+        var net = income - expense;
+
+        $('kpiTotalAssets').textContent = formatVND(totalAssets);
+        $('kpiMainWallet').textContent = formatVND(mainWallet);
+        $('kpiSavingsTotal').textContent = formatVND(savingsTotal);
+        $('kpiIncome').textContent = '+' + formatVND(income);
+        $('kpiExpense').textContent = '-' + formatVND(expense);
+
+        var netEl = $('kpiNet');
+        netEl.textContent = (net > 0 ? '+' : '') + formatVND(net);
+        netEl.className = 'kpi-value ' + (net >= 0 ? 'text-emerald' : 'text-rose');
+
+        var periodText = formatMonthLabel(selectedMonth);
+        var periodNodes = document.querySelectorAll('.kpi-period-text');
+        for (var i = 0; i < periodNodes.length; i++) {
+          periodNodes[i].textContent = periodText;
+        }
+
+        // Biểu đồ 1: Donut Cơ cấu Chi tiêu theo Danh mục
+        var donutWrap = $('expenseCategoryDonut');
+        var catItems = Object.keys(catExpenseMap).map(function (k) {
+          return { name: k, value: catExpenseMap[k] };
+        }).sort(function (a, b) { return b.value - a.value; });
+
+        if (expense <= 0 || catItems.length === 0) {
+          donutWrap.innerHTML = '<div class="empty-state">Chưa có khoản chi tiêu nào trong kỳ này.</div>';
+        } else {
+          var radius = 74;
+          var circumference = 2 * Math.PI * radius;
+          var offset = 0;
+          var circles = '';
+          var legendHtml = '';
+
+          catItems.forEach(function (item, idx) {
+            var color = CHART_COLORS[idx % CHART_COLORS.length];
+            var pct = (item.value / expense) * 100;
+            var dash = (item.value / expense) * circumference;
+            circles += '<circle cx="102" cy="102" r="' + radius + '" fill="transparent" stroke="' + color + '" stroke-width="26" stroke-dasharray="' + dash.toFixed(2) + ' ' + circumference.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 102 102)"></circle>';
+            offset += dash;
+
+            legendHtml += '<div class="legend-item">' +
+              '<div class="legend-left"><span class="legend-dot" style="background:' + color + ';"></span><span class="legend-name">' + escapeHtml(item.name) + '</span></div>' +
+              '<div class="legend-right">' + pct.toFixed(1) + '% • ' + formatVND(item.value) + '</div>' +
+            '</div>';
+          });
+
+          donutWrap.innerHTML = '<div class="donut-layout">' +
+            '<div class="donut-svg-wrap">' +
+              '<svg viewBox="0 0 204 204" width="204" height="204">' +
+                '<circle cx="102" cy="102" r="' + radius + '" fill="transparent" stroke="#e2e8f0" stroke-width="26"></circle>' +
+                circles +
+              '</svg>' +
+              '<div class="donut-center">' +
+                '<div class="donut-center-label">Tổng chi</div>' +
+                '<div class="donut-center-val">' + formatVND(expense) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="donut-legend">' + legendHtml + '</div>' +
+          '</div>';
+        }
+
+        // Biểu đồ 2: So sánh Thu nhập & Chi tiêu
+        var maxFlow = Math.max(income, expense, 1);
+        var incPct = (income / maxFlow) * 100;
+        var expPct = (expense / maxFlow) * 100;
+        $('incomeExpenseBars').innerHTML = '<div class="bar-chart-list">' +
+          '<div>' +
+            '<div class="bar-row-top"><span class="bar-row-name text-emerald">Thu nhập</span><span class="bar-row-nums text-emerald">+' + formatVND(income) + '</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + incPct.toFixed(1) + '%; background:#059669;"></div></div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="bar-row-top"><span class="bar-row-name text-rose">Chi tiêu</span><span class="bar-row-nums text-rose">-' + formatVND(expense) + '</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + expPct.toFixed(1) + '%; background:#e11d48;"></div></div>' +
+          '</div>' +
+        '</div>';
+
+        // Biểu đồ 3: Cơ cấu nguồn tiền
+        var totalPos = Math.max(0, mainWallet) + Math.max(0, savingsTotal);
+        var mainShare = totalPos > 0 ? (Math.max(0, mainWallet) / totalPos) * 100 : 0;
+        var savShare = totalPos > 0 ? (Math.max(0, savingsTotal) / totalPos) * 100 : 0;
+        $('assetStructureBars').innerHTML = '<div class="bar-chart-list">' +
+          '<div>' +
+            '<div class="bar-row-top"><span class="bar-row-name text-primary">Tiền mặt & TK chính (' + mainShare.toFixed(1) + '%)</span><span class="bar-row-nums text-primary">' + formatVND(mainWallet) + '</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + mainShare.toFixed(1) + '%; background:#2563eb;"></div></div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="bar-row-top"><span class="bar-row-name text-amber">Tổng Sổ tiết kiệm (' + savShare.toFixed(1) + '%)</span><span class="bar-row-nums text-amber">' + formatVND(savingsTotal) + '</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + savShare.toFixed(1) + '%; background:#d97706;"></div></div>' +
+          '</div>' +
+        '</div>';
+
+        // Tóm tắt Tài khoản & Tiết kiệm (có hiển thị Ghi chú ngay ra ngoài)
+        var sumWrap = $('overviewAccountsSummary');
+        if (accStats.length === 0) {
+          sumWrap.innerHTML = '<div class="empty-state">Chưa có tài khoản nào.</div>';
+        } else {
+          sumWrap.innerHTML = accStats.map(function (a) {
+            var balCls = a.currentBalance < 0 ? 'text-rose' : (a.syncWithLedger ? 'text-primary' : 'text-amber');
+            var noteHtml = (a.note && a.note.trim())
+              ? '<div class="note-box' + (a.syncWithLedger ? ' is-sync-note' : '') + '"><span class="note-box-label">📝 Ghi chú:</span>' + escapeHtml(a.note.trim()) + '</div>'
+              : '';
+            return '<div class="overview-acc-item">' +
+              '<div class="overview-acc-row">' +
+                '<div class="overview-acc-left">' +
+                  '<div class="overview-acc-name">' + escapeHtml(a.name) + '</div>' +
+                  '<div class="acc-card-badges">' + renderBankBadge(a.bankName) + renderSyncBadge(a.syncWithLedger) + '</div>' +
+                '</div>' +
+                '<div class="overview-acc-bal ' + balCls + '">' + formatVND(a.currentBalance) + '</div>' +
+              '</div>' +
+              noteHtml +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      // =======================================================================
+      // 5. TAB 2: SỔ THU CHI
+      // =======================================================================
+      function populateFilterCategoryDropdown() {
+        var sel = $('filterCategory');
+        var prevVal = sel.value;
+        var list = [];
+        if (filterTypeChip === 'Chi') list = state.categories.Chi;
+        else if (filterTypeChip === 'Thu') list = state.categories.Thu;
+        else list = state.categories.Chi.concat(state.categories.Thu);
+
+        var html = '<option value="">Tất cả danh mục</option>' + list.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('');
+        sel.innerHTML = html;
+        if (list.indexOf(prevVal) !== -1) sel.value = prevVal;
+      }
+
+      function renderTransactions() {
+        var accStats = computeAccountStats();
+        var syncedAccs = accStats.filter(function (a) { return a.syncWithLedger; });
+        var mainBalance = 0;
+        var bankNames = [];
+        syncedAccs.forEach(function (a) {
+          mainBalance += a.currentBalance;
+          if (a.bankName) bankNames.push(a.bankName);
+        });
+
+        $('heroMainBalance').textContent = formatVND(mainBalance);
+        $('heroBankTag').textContent = bankNames.length > 0 ? ('• ' + bankNames.join(', ')) : '';
+
+        var todayISO = getTodayISO();
+        $('todayCardTitle').textContent = 'THU / CHI HÔM NAY (' + formatDateVN(todayISO) + ')';
+
+        var todayIn = 0;
+        var todayOut = 0;
+        state.transactions.forEach(function (tx) {
+          if (tx.date === todayISO) {
+            if (tx.type === 'Thu') todayIn += (parseInt(tx.amount, 10) || 0);
+            else if (tx.type === 'Chi') todayOut += (parseInt(tx.amount, 10) || 0);
+          }
+        });
+        var todayNet = todayIn - todayOut;
+        $('todayIncomeVal').textContent = '+' + formatVND(todayIn);
+        $('todayExpenseVal').textContent = '-' + formatVND(todayOut);
+        var todayNetEl = $('todayNetVal');
+        todayNetEl.textContent = (todayNet > 0 ? '+' : '') + formatVND(todayNet);
+        todayNetEl.className = todayNet >= 0 ? 'text-emerald' : 'text-rose';
+
+        populateFilterCategoryDropdown();
+
+        var catFilter = $('filterCategory').value;
+        var search = ($('filterSearch').value || '').trim().toLowerCase();
+
+        var list = getMonthTransactions().filter(function (tx) {
+          if (filterTypeChip && tx.type !== filterTypeChip) return false;
+          if (catFilter && tx.category !== catFilter) return false;
+          if (search) {
+            var hay = ((tx.category || '') + ' ' + (tx.note || '')).toLowerCase();
+            if (hay.indexOf(search) === -1) return false;
+          }
+          return true;
+        });
+
+        var container = $('dailyTxGroups');
+        if (list.length === 0) {
+          container.innerHTML = '<div class="card empty-state">Chưa có giao dịch nào phù hợp trong kỳ này.</div>';
+          return;
+        }
+
+        // Gom nhóm theo ngày (mới nhất lên đầu)
+        var groups = {};
+        list.forEach(function (tx) {
+          var d = tx.date || 'Khác';
+          if (!groups[d]) groups[d] = { date: d, income: 0, expense: 0, items: [] };
+          if (tx.type === 'Thu') groups[d].income += tx.amount;
+          else groups[d].expense += tx.amount;
+          groups[d].items.push(tx);
+        });
+
+        var dates = Object.keys(groups).sort().reverse();
+        container.innerHTML = dates.map(function (d) {
+          var g = groups[d];
+          var isToday = d === todayISO;
+          var rowsHtml = g.items.slice().reverse().map(function (tx) {
+            var isThu = tx.type === 'Thu';
+            var amtCls = isThu ? 'text-emerald' : 'text-rose';
+            var sign = isThu ? '+' : '-';
+            var typeBadge = isThu ? '<span class="badge badge-thu">Thu</span>' : '<span class="badge badge-chi">Chi</span>';
+            var noteHtml = tx.note ? '<div class="tx-row-note">' + escapeHtml(tx.note) + '</div>' : '';
+
+            return '<div class="tx-row-item">' +
+              '<div class="tx-row-main">' +
+                '<div class="tx-row-top">' + typeBadge + '<span class="badge badge-cat">' + escapeHtml(tx.category || 'Khác') + '</span></div>' +
+                noteHtml +
+              '</div>' +
+              '<div class="tx-row-right">' +
+                '<div class="tx-row-amount ' + amtCls + '">' + sign + formatVND(tx.amount) + '</div>' +
+                '<div class="action-group">' +
+                  '<button type="button" class="btn-link-edit" data-action="edit-tx" data-id="' + escapeHtml(tx.id) + '">Sửa</button>' +
+                  '<button type="button" class="btn-link-del" data-action="del-tx" data-id="' + escapeHtml(tx.id) + '">Xóa</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+
+          return '<div class="daily-group-card">' +
+            '<div class="daily-group-header">' +
+              '<div class="daily-group-title">' +
+                '<span>📅 ' + formatDateVN(d) + '</span>' +
+                (isToday ? '<span class="badge badge-today">Hôm nay</span>' : '') +
+              '</div>' +
+              '<div class="daily-group-totals">' +
+                (g.income > 0 ? '<span class="text-emerald">Thu: +' + formatVND(g.income) + '</span>' : '') +
+                (g.expense > 0 ? '<span class="text-rose">Chi: -' + formatVND(g.expense) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            rowsHtml +
+          '</div>';
+        }).join('');
+      }
+
+      // =======================================================================
+      // 6. TAB 3: TÀI KHOẢN & TIẾT KIỆM (THẺ DỌC + HIỂN THỊ GHI CHÚ RA NGOÀI)
+      // =======================================================================
+      function renderAccounts() {
+        var stats = computeAccountStats();
+        var listWrap = $('accountsCardList');
+        var sumWrap = $('accountsSummaryBox');
+
+        if (stats.length === 0) {
+          listWrap.innerHTML = '<div class="empty-state">Chưa có tài khoản hoặc sổ tiết kiệm nào.</div>';
+          sumWrap.innerHTML = '';
+        } else {
+          var mainTotal = 0;
+          var savingsTotal = 0;
+
+          listWrap.innerHTML = stats.map(function (a) {
+            if (a.syncWithLedger) mainTotal += a.currentBalance;
+            else savingsTotal += a.currentBalance;
+
+            var cardCls = a.syncWithLedger ? 'acc-card is-sync' : 'acc-card is-saving';
+            var balCls = a.currentBalance < 0 ? 'text-rose' : (a.syncWithLedger ? 'text-primary' : 'text-amber');
+            var bankHtml = renderBankBadge(a.bankName);
+            var syncHtml = renderSyncBadge(a.syncWithLedger);
+
+            var subLineHtml = a.syncWithLedger
+              ? '<div class="acc-card-sub">Gốc: ' + formatVND(a.initialBalance) +
+                ' • <span class="text-emerald">Thu: +' + formatVND(a.totalIn) + '</span>' +
+                ' • <span class="text-rose">Chi: -' + formatVND(a.totalOut) + '</span></div>'
+              : '';
+
+            var noteHtml = (a.note && a.note.trim())
+              ? '<div class="note-box' + (a.syncWithLedger ? ' is-sync-note' : '') + '">' +
+                  '<span class="note-box-label">📝 Ghi chú:</span>' + escapeHtml(a.note.trim()) +
+                '</div>'
+              : '<button type="button" class="note-empty-btn" data-action="edit-acc-note" data-id="' + escapeHtml(a.id) + '">' +
+                  '📝 Chưa có ghi chú — bấm để thêm' +
+                '</button>';
+
+            var deleteBtnHtml = a.syncWithLedger
+              ? ''
+              : '<button type="button" class="btn-link-del" data-action="del-acc" data-id="' + escapeHtml(a.id) + '">Xóa</button>';
+
+            return '<div class="' + cardCls + '">' +
+              '<div class="acc-card-top">' +
+                '<div class="acc-card-info">' +
+                  '<div class="acc-card-name">' + escapeHtml(a.name) + '</div>' +
+                  '<div class="acc-card-badges">' + bankHtml + syncHtml + '</div>' +
+                '</div>' +
+                '<div class="action-group">' +
+                  '<button type="button" class="btn-link-edit" data-action="edit-acc" data-id="' + escapeHtml(a.id) + '">Sửa</button>' +
+                  deleteBtnHtml +
+                '</div>' +
+              '</div>' +
+              '<div class="acc-card-balance-block">' +
+                '<div class="acc-card-balance ' + balCls + '">' + formatVND(a.currentBalance) + '</div>' +
+                subLineHtml +
+              '</div>' +
+              noteHtml +
+            '</div>';
+          }).join('');
+
+          var grandTotal = mainTotal + savingsTotal;
+          sumWrap.innerHTML = '<div class="acc-summary-card">' +
+            '<div class="acc-summary-row">' +
+              '<span class="text-muted">Tiền mặt & TK chính (Tự đồng bộ)</span>' +
+              '<strong class="text-emerald">' + formatVND(mainTotal) + '</strong>' +
+            '</div>' +
+            '<div class="acc-summary-row">' +
+              '<span class="text-muted">Tổng Sổ tiết kiệm (Độc lập)</span>' +
+              '<strong class="text-amber">' + formatVND(savingsTotal) + '</strong>' +
+            '</div>' +
+            '<div class="acc-summary-row total">' +
+              '<span>Tổng tài sản hiện có</span>' +
+              '<span>' + formatVND(grandTotal) + '</span>' +
+            '</div>' +
+          '</div>';
+        }
+
+        // Mục tiêu tiết kiệm (hiển thị Ghi chú ngay trên thẻ)
+        var goalsWrap = $('goalsGrid');
+        if (state.savingsGoals.length === 0) {
+          goalsWrap.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Chưa có mục tiêu tiết kiệm nào.</div>';
+        } else {
+          goalsWrap.innerHTML = state.savingsGoals.map(function (g) {
+            var target = g.targetAmount || 0;
+            var saved = g.savedAmount || 0;
+            var remain = Math.max(0, target - saved);
+            var pct = target > 0 ? Math.min(100, (saved / target) * 100) : 0;
+
+            var goalNoteHtml = (g.note && g.note.trim())
+              ? '<div class="note-box">' +
+                  '<span class="note-box-label">📝 Ghi chú:</span>' + escapeHtml(g.note.trim()) +
+                '</div>'
+              : '<button type="button" class="note-empty-btn" data-action="edit-goal-note" data-id="' + escapeHtml(g.id) + '">' +
+                  '📝 Chưa có ghi chú — bấm để thêm' +
+                '</button>';
+
+            return '<div class="goal-card">' +
+              '<div class="goal-top">' +
+                '<div>' +
+                  '<div class="goal-name">' + escapeHtml(g.name) + '</div>' +
+                  '<div class="goal-deadline">Hạn dự kiến: ' + formatDateVN(g.deadline) + '</div>' +
+                '</div>' +
+                '<span class="badge badge-ok">' + pct.toFixed(0) + '%</span>' +
+              '</div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:#059669;"></div></div>' +
+              '<div class="goal-stats">' +
+                '<div class="goal-stat-box"><div class="goal-stat-label">Đã góp</div><div class="goal-stat-val text-emerald">' + formatVND(saved) + '</div></div>' +
+                '<div class="goal-stat-box"><div class="goal-stat-label">Mục tiêu</div><div class="goal-stat-val">' + formatVND(target) + '</div></div>' +
+                '<div class="goal-stat-box"><div class="goal-stat-label">Còn thiếu</div><div class="goal-stat-val text-rose">' + formatVND(remain) + '</div></div>' +
+              '</div>' +
+              goalNoteHtml +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">' +
+                '<button type="button" class="btn btn-emerald btn-sm" data-action="topup-goal" data-id="' + escapeHtml(g.id) + '">+ Nạp thêm</button>' +
+                '<div class="action-group">' +
+                  '<button type="button" class="btn-link-edit" data-action="edit-goal" data-id="' + escapeHtml(g.id) + '">Sửa</button>' +
+                  '<button type="button" class="btn-link-del" data-action="del-goal" data-id="' + escapeHtml(g.id) + '">Xóa</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        renderMonthOptions();
+        renderOverview();
+        renderTransactions();
+        renderAccounts();
+      }
+
+      // =======================================================================
+      // 7. QUẢN LÝ MODAL & LƯỚI CHỌN DANH MỤC 1 CHẠM
+      // =======================================================================
+      function openModal(id) { var el = $(id); if (el) el.classList.add('open'); }
+      function closeModal(id) { var el = $(id); if (el) el.classList.remove('open'); }
+
+      function openConfirm(title, message, onOk) {
+        $('confirmTitle').textContent = title;
+        $('confirmMessage').textContent = message;
+        pendingConfirmFn = onOk;
+        openModal('confirmModal');
+      }
+
+      function renderCategoryChips(type, selectedCat) {
+        var list = (type === 'Thu' ? state.categories.Thu : state.categories.Chi) || [];
+        var activeCat = selectedCat;
+        if (!activeCat || list.indexOf(activeCat) === -1) {
+          activeCat = list[0] || (type === 'Thu' ? '📌 Thu khác' : '📌 Chi khác');
+        }
+        $('txCategory').value = activeCat;
+
+        var selectedCls = type === 'Thu' ? 'selected-thu' : 'selected-chi';
+        $('catChipGrid').innerHTML = list.map(function (cat) {
+          var isSel = cat === activeCat;
+          return '<button type="button" class="cat-chip ' + (isSel ? selectedCls : '') + '" data-pick-cat="' + escapeHtml(cat) + '">' +
+            escapeHtml(cat) +
+          '</button>';
+        }).join('');
+      }
+
+      function setTxTypeUI(type, preferredCat) {
+        var cleanType = type === 'Thu' ? 'Thu' : 'Chi';
+        $('txType').value = cleanType;
+        $('btnTypeChi').className = 'type-toggle-btn' + (cleanType === 'Chi' ? ' active-chi' : '');
+        $('btnTypeThu').className = 'type-toggle-btn' + (cleanType === 'Thu' ? ' active-thu' : '');
+        $('inlineAddCatBox').classList.add('hidden');
+        renderCategoryChips(cleanType, preferredCat);
+      }
+
+      function openTxModal(txId, presetType) {
+        var synced = getSyncedAccounts();
+        if (synced.length === 0) {
+          showToast('Chưa có tài khoản nào bật tự đồng bộ với Sổ Thu Chi.');
+          return;
+        }
+        $('txSourceText').textContent = 'Nguồn tiền: ' + synced[0].name;
+
+        if (txId) {
+          var tx = state.transactions.find(function (t) { return t.id === txId; });
+          if (!tx) return;
+          $('txModalTitle').textContent = 'Chỉnh sửa giao dịch';
+          $('txId').value = tx.id;
+          setTxTypeUI(tx.type, tx.category);
+          $('txDate').value = tx.date;
+          $('txAmount').value = String(tx.amount);
+          $('txNote').value = tx.note || '';
+        } else {
+          $('txModalTitle').textContent = presetType === 'Thu' ? 'Thêm Thu nhập' : (presetType === 'Chi' ? 'Thêm Chi tiêu' : 'Thêm giao dịch');
+          $('txForm').reset();
+          $('txId').value = '';
+          setTxTypeUI(presetType === 'Thu' ? 'Thu' : 'Chi');
+          $('txDate').value = getTodayISO();
+        }
+
+        $('txAmountPreview').textContent = $('txAmount').value ? ('= ' + formatVND(parseMoney($('txAmount').value))) : '';
+        openModal('txModal');
+      }
+
+      function updateBankCustomUI() {
+        var isOther = $('accBankSelect').value === '__OTHER__';
+        $('accCustomBankGroup').classList.toggle('hidden', !isOther);
+      }
+
+      function updateAccSyncInfoUI(isSynced) {
+        $('accSyncWithLedger').value = isSynced ? 'true' : 'false';
+        if (isSynced) {
+          $('accSyncInfoTitle').textContent = '🔄 Tự động đồng bộ với Sổ Thu Chi';
+          $('accSyncInfoDesc').textContent = 'Mục Tiền mặt & TK chính đã được gộp chung. Mọi khoản Thu / Chi sẽ tự động cộng trừ vào số dư này.';
+        } else {
+          $('accSyncInfoTitle').textContent = '🔒 Sổ tiết kiệm độc lập';
+          $('accSyncInfoDesc').textContent = 'Số dư độc lập hoàn toàn, không bị thay đổi khi nhập giao dịch trong Sổ Thu Chi.';
+        }
+      }
+
+      function openAccModal(accId, focusNote) {
+        if (accId) {
+          var acc = state.accounts.find(function (a) { return a.id === accId; });
+          if (!acc) return;
+          var isSynced = acc.syncWithLedger === true;
+          $('accModalTitle').textContent = isSynced ? 'Chỉnh sửa Tiền mặt & TK chính' : 'Chỉnh sửa sổ tiết kiệm';
+          $('accId').value = acc.id;
+          $('accName').value = acc.name;
+          $('accInitial').value = String(acc.initialBalance || 0);
+          $('accNote').value = acc.note || '';
+          updateAccSyncInfoUI(isSynced);
+
+          if (!acc.bankName) {
+            $('accBankSelect').value = '';
+            $('accCustomBankInput').value = '';
+          } else if (VN_BANKS.indexOf(acc.bankName) !== -1) {
+            $('accBankSelect').value = acc.bankName;
+            $('accCustomBankInput').value = '';
+          } else {
+            $('accBankSelect').value = '__OTHER__';
+            $('accCustomBankInput').value = acc.bankName;
+          }
+        } else {
+          $('accModalTitle').textContent = 'Thêm sổ tiết kiệm';
+          $('accForm').reset();
+          $('accId').value = '';
+          $('accBankSelect').value = '';
+          $('accCustomBankInput').value = '';
+          $('accInitial').value = '0';
+          $('accNote').value = '';
+          updateAccSyncInfoUI(false);
+        }
+        updateBankCustomUI();
+        $('accInitialPreview').textContent = '= ' + formatVND(parseMoney($('accInitial').value));
+        openModal('accModal');
+        if (focusNote) {
+          setTimeout(function () { $('accNote').focus(); }, 80);
+        }
+      }
+
+      function openGoalModal(goalId, focusNote) {
+        if (goalId) {
+          var g = state.savingsGoals.find(function (x) { return x.id === goalId; });
+          if (!g) return;
+          $('goalModalTitle').textContent = 'Chỉnh sửa mục tiêu';
+          $('goalId').value = g.id;
+          $('goalName').value = g.name;
+          $('goalTarget').value = String(g.targetAmount);
+          $('goalSaved').value = String(g.savedAmount);
+          $('goalDeadline').value = g.deadline;
+          $('goalNote').value = g.note || '';
+        } else {
+          $('goalModalTitle').textContent = 'Thêm mục tiêu tiết kiệm';
+          $('goalForm').reset();
+          $('goalId').value = '';
+          $('goalTarget').value = '10000000';
+          $('goalSaved').value = '0';
+          $('goalDeadline').value = '2027-12-31';
+          $('goalNote').value = '';
+        }
+        $('goalTargetPreview').textContent = '= ' + formatVND(parseMoney($('goalTarget').value));
+        $('goalSavedPreview').textContent = '= ' + formatVND(parseMoney($('goalSaved').value));
+        openModal('goalModal');
+        if (focusNote) {
+          setTimeout(function () { $('goalNote').focus(); }, 80);
+        }
+      }
+
+      function openTopupModal(goalId) {
+        var g = state.savingsGoals.find(function (x) { return x.id === goalId; });
+        if (!g) return;
+        $('topupGoalId').value = g.id;
+        $('topupModalTitle').textContent = 'Nạp thêm: ' + g.name;
+        $('topupAmount').value = '';
+        $('topupAmountPreview').textContent = '';
+        openModal('topupModal');
+        setTimeout(function () { $('topupAmount').focus(); }, 80);
+      }
+
+      // =======================================================================
+      // 8. XUẤT / SAO LƯU DỮ LIỆU
+      // =======================================================================
+      function downloadBlob(content, filename, mimeType) {
+        var blob = new Blob([content], { type: mimeType });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function exportCSV() {
+        var headers = ['Ngày', 'Loại', 'Danh mục', 'Ghi chú', 'Số tiền (VNĐ)'];
+        var rows = state.transactions.map(function (tx) {
+          return [
+            tx.date,
+            tx.type === 'Thu' ? 'Thu nhập' : 'Chi tiêu',
+            '"' + (tx.category || '').replace(/"/g, '""') + '"',
+            '"' + (tx.note || '').replace(/"/g, '""') + '"',
+            tx.amount
+          ].join(',');
+        });
+        var csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+        downloadBlob(csv, 'so-thu-chi-' + getTodayISO() + '.csv', 'text/csv;charset=utf-8;');
+        showToast('Đã xuất tệp CSV chuẩn Excel.');
+      }
+
+      function backupJSON() {
+        downloadBlob(JSON.stringify(state, null, 2), 'sao-luu-thu-chi-' + getTodayISO() + '.json', 'application/json');
+        showToast('Đã tải tệp sao lưu JSON.');
+      }
+
+      function flashHeroCard() {
+        var card = $('heroMainCard');
+        if (!card) return;
+        card.classList.remove('flash');
+        void card.offsetWidth;
+        card.classList.add('flash');
+      }
+
+      // =======================================================================
+      // 9. EVENT DELEGATION CHUẨN ANDROID
+      // =======================================================================
+      function initEvents() {
+        bindMoneyPreview('txAmount', 'txAmountPreview');
+        bindMoneyPreview('accInitial', 'accInitialPreview');
+        bindMoneyPreview('goalTarget', 'goalTargetPreview');
+        bindMoneyPreview('goalSaved', 'goalSavedPreview');
+        bindMoneyPreview('topupAmount', 'topupAmountPreview');
+
+        $('btnAddTxHeader').addEventListener('click', function () { openTxModal(); });
+        $('globalMonthFilter').addEventListener('change', function (e) {
+          selectedMonth = e.target.value;
+          renderAll();
+        });
+
+        $('btnGoAccountsTab').addEventListener('click', function () {
+          switchTab('accounts');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        $('btnDataMenu').addEventListener('click', function (e) {
+          e.stopPropagation();
+          $('dataMenu').classList.toggle('open');
+        });
+        document.addEventListener('click', function (e) {
+          var wrap = $('dataDropdownWrap');
+          if (wrap && !wrap.contains(e.target)) $('dataMenu').classList.remove('open');
+        });
+
+        var tabBtns = document.querySelectorAll('.tab-btn');
+        for (var i = 0; i < tabBtns.length; i++) {
+          tabBtns[i].addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); });
+        }
+
+        // 2 Nút nhập nhanh
+        $('btnQuickExpense').addEventListener('click', function () { openTxModal(null, 'Chi'); });
+        $('btnQuickIncome').addEventListener('click', function () { openTxModal(null, 'Thu'); });
+
+        // Bộ lọc Sổ Thu Chi
+        $('filterCategory').addEventListener('change', renderTransactions);
+        $('filterSearch').addEventListener('input', renderTransactions);
+
+        // Nút tự thêm danh mục ngay trong hộp thoại
+        $('btnToggleAddCat').addEventListener('click', function () {
+          var box = $('inlineAddCatBox');
+          box.classList.toggle('hidden');
+          if (!box.classList.contains('hidden')) {
+            $('newCatInput').value = '';
+            $('newCatInput').focus();
+          }
+        });
+
+        $('btnSaveNewCat').addEventListener('click', function () {
+          var rawName = ($('newCatInput').value || '').trim();
+          if (!rawName) {
+            showToast('Vui lòng nhập tên danh mục.');
+            return;
+          }
+          var type = $('txType').value === 'Thu' ? 'Thu' : 'Chi';
+          var list = state.categories[type];
+          if (list.indexOf(rawName) === -1) {
+            list.push(rawName);
+            saveState();
+          }
+          $('inlineAddCatBox').classList.add('hidden');
+          renderCategoryChips(type, rawName);
+          showToast('Đã thêm danh mục "' + rawName + '".');
+        });
+
+        // Dropdown ngân hàng trong Modal Tài khoản
+        $('accBankSelect').addEventListener('change', updateBankCustomUI);
+
+        // Nút Thêm ở Tab Tài khoản
+        $('btnAddAccount').addEventListener('click', function () { openAccModal(null, false); });
+        $('btnAddGoal').addEventListener('click', function () { openGoalModal(null, false); });
+
+        // Khôi phục JSON
+        $('jsonFileInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(ev.target.result);
+              if (!parsed || !Array.isArray(parsed.accounts)) {
+                showToast('Tệp JSON không hợp lệ.');
+                return;
+              }
+              state = normalizeState(parsed);
+              saveState();
+              renderAll();
+              showToast('Khôi phục dữ liệu thành công!');
+            } catch (err) {
+              showToast('Lỗi đọc tệp JSON.');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        $('btnConfirmOk').addEventListener('click', function () {
+          closeModal('confirmModal');
+          if (typeof pendingConfirmFn === 'function') {
+            pendingConfirmFn();
+            pendingConfirmFn = null;
+          }
+        });
+
+        // Submit Form Giao dịch
+        $('txForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var id = $('txId').value;
+          var type = $('txType').value === 'Thu' ? 'Thu' : 'Chi';
+          var category = $('txCategory').value || (type === 'Thu' ? '📌 Thu khác' : '📌 Chi khác');
+          var synced = getSyncedAccounts();
+          var accId = synced[0] ? synced[0].id : 'acc_main';
+          var amount = parseMoney($('txAmount').value);
+
+          if (amount <= 0) {
+            showToast('Vui lòng nhập số tiền lớn hơn 0.');
+            return;
+          }
+
+          var txObj = {
+            id: id || ('tx_' + Date.now()),
+            date: $('txDate').value,
+            type: type,
+            category: category,
+            accountId: accId,
+            amount: amount,
+            note: ($('txNote').value || '').trim()
+          };
+
+          if (id) {
+            var idx = state.transactions.findIndex(function (t) { return t.id === id; });
+            if (idx !== -1) state.transactions[idx] = txObj;
+          } else {
+            state.transactions.push(txObj);
+          }
+
+          if (selectedMonth !== 'ALL' && txObj.date && txObj.date.slice(0, 7) !== selectedMonth) {
+            selectedMonth = txObj.date.slice(0, 7);
+          }
+
+          saveState();
+          closeModal('txModal');
+          renderAll();
+          flashHeroCard();
+          showToast((id ? 'Đã cập nhật ' : 'Đã lưu ') + category + ' • ' + formatVND(amount));
+        });
+
+        // Submit Form Tài khoản
+        $('accForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var id = $('accId').value;
+          var bankVal = $('accBankSelect').value;
+          var finalBank = bankVal === '__OTHER__' ? ($('accCustomBankInput').value || '').trim() : bankVal;
+
+          var accObj = {
+            id: id || ('acc_' + Date.now()),
+            name: $('accName').value.trim(),
+            bankName: finalBank,
+            initialBalance: parseMoney($('accInitial').value),
+            note: $('accNote').value.trim(),
+            syncWithLedger: $('accSyncWithLedger').value === 'true'
+          };
+          if (!accObj.name) return;
+
+          if (id) {
+            var idx = state.accounts.findIndex(function (a) { return a.id === id; });
+            if (idx !== -1) state.accounts[idx] = accObj;
+          } else {
+            state.accounts.push(accObj);
+          }
+          saveState();
+          closeModal('accModal');
+          renderAll();
+          showToast(id ? 'Đã cập nhật tài khoản.' : 'Đã thêm tài khoản mới.');
+        });
+
+        // Submit Form Mục tiêu tiết kiệm
+        $('goalForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var id = $('goalId').value;
+          var obj = {
+            id: id || ('goal_' + Date.now()),
+            name: $('goalName').value.trim(),
+            targetAmount: parseMoney($('goalTarget').value),
+            savedAmount: parseMoney($('goalSaved').value),
+            deadline: $('goalDeadline').value,
+            note: ($('goalNote').value || '').trim()
+          };
+          if (id) {
+            var idx = state.savingsGoals.findIndex(function (g) { return g.id === id; });
+            if (idx !== -1) state.savingsGoals[idx] = obj;
+          } else {
+            state.savingsGoals.push(obj);
+          }
+          saveState();
+          closeModal('goalModal');
+          renderAll();
+          showToast(id ? 'Đã cập nhật mục tiêu.' : 'Đã thêm mục tiêu mới.');
+        });
+
+        // Submit Form Nạp nhanh mục tiêu
+        $('topupForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var id = $('topupGoalId').value;
+          var amt = parseMoney($('topupAmount').value);
+          if (amt <= 0) {
+            showToast('Vui lòng nhập số tiền nạp lớn hơn 0.');
+            return;
+          }
+          var g = state.savingsGoals.find(function (x) { return x.id === id; });
+          if (g) {
+            g.savedAmount = (g.savedAmount || 0) + amt;
+            saveState();
+            closeModal('topupModal');
+            renderAll();
+            showToast('Đã nạp ' + formatVND(amt) + ' vào "' + g.name + '".');
+          }
+        });
+
+        // Event Delegation toàn cục (chuẩn Android)
+        document.addEventListener('click', function (e) {
+          var target = e.target;
+
+          if (target.classList && target.classList.contains('modal-overlay')) {
+            target.classList.remove('open');
+            return;
+          }
+
+          var closeBtn = target.closest ? target.closest('[data-close-modal]') : null;
+          if (closeBtn) { closeModal(closeBtn.getAttribute('data-close-modal')); return; }
+
+          var setTypeBtn = target.closest ? target.closest('[data-set-type]') : null;
+          if (setTypeBtn) { setTxTypeUI(setTypeBtn.getAttribute('data-set-type')); return; }
+
+          var pickCatBtn = target.closest ? target.closest('[data-pick-cat]') : null;
+          if (pickCatBtn) {
+            renderCategoryChips($('txType').value, pickCatBtn.getAttribute('data-pick-cat'));
+            return;
+          }
+
+          var chipBtn = target.closest ? target.closest('[data-filter-type]') : null;
+          if (chipBtn) {
+            filterTypeChip = chipBtn.getAttribute('data-filter-type');
+            var allChips = document.querySelectorAll('#filterChips .chip-btn');
+            for (var c = 0; c < allChips.length; c++) {
+              allChips[c].classList.toggle('active', allChips[c] === chipBtn);
+            }
+            $('filterCategory').value = '';
+            renderTransactions();
+            return;
+          }
+
+          var actionBtn = target.closest ? target.closest('[data-action]') : null;
+          if (!actionBtn) return;
+
+          var action = actionBtn.getAttribute('data-action');
+          var id = actionBtn.getAttribute('data-id');
+
+          if (action === 'backup-json') {
+            $('dataMenu').classList.remove('open');
+            backupJSON();
+          } else if (action === 'restore-json') {
+            $('dataMenu').classList.remove('open');
+            $('jsonFileInput').click();
+          } else if (action === 'export-csv') {
+            $('dataMenu').classList.remove('open');
+            exportCSV();
+          } else if (action === 'load-sample') {
+            $('dataMenu').classList.remove('open');
+            openConfirm('Nạp dữ liệu mẫu', 'Dữ liệu hiện tại sẽ được thay bằng dữ liệu mẫu. Bạn có chắc chắn?', function () {
+              state = createSampleData();
+              selectedMonth = getTodayISO().slice(0, 7);
+              saveState();
+              renderAll();
+              showToast('Đã nạp dữ liệu mẫu.');
+            });
+          } else if (action === 'clear-all') {
+            $('dataMenu').classList.remove('open');
+            openConfirm('Xóa trắng dữ liệu', 'Xóa toàn bộ giao dịch trong Sổ Thu Chi? (Các tài khoản và Sổ tiết kiệm vẫn được giữ nguyên)', function () {
+              state.transactions = [];
+              saveState();
+              renderAll();
+              showToast('Đã xóa trắng toàn bộ giao dịch.');
+            });
+          } else if (action === 'edit-tx') {
+            openTxModal(id);
+          } else if (action === 'del-tx') {
+            openConfirm('Xóa giao dịch', 'Bạn có chắc chắn muốn xóa giao dịch này?', function () {
+              state.transactions = state.transactions.filter(function (t) { return t.id !== id; });
+              saveState();
+              renderAll();
+              flashHeroCard();
+              showToast('Đã xóa giao dịch và cập nhật số dư.');
+            });
+          } else if (action === 'edit-acc') {
+            openAccModal(id, false);
+          } else if (action === 'edit-acc-note') {
+            openAccModal(id, true);
+          } else if (action === 'del-acc') {
+            if (state.accounts.length <= 1) {
+              showToast('Cần giữ lại ít nhất 1 tài khoản.');
+              return;
+            }
+            openConfirm('Xóa tài khoản', 'Bạn có chắc chắn muốn xóa tài khoản này?', function () {
+              state.accounts = state.accounts.filter(function (a) { return a.id !== id; });
+              saveState();
+              renderAll();
+              showToast('Đã xóa tài khoản.');
+            });
+          } else if (action === 'edit-goal') {
+            openGoalModal(id, false);
+          } else if (action === 'edit-goal-note') {
+            openGoalModal(id, true);
+          } else if (action === 'topup-goal') {
+            openTopupModal(id);
+          } else if (action === 'del-goal') {
+            openConfirm('Xóa mục tiêu', 'Bạn có chắc chắn muốn xóa mục tiêu tiết kiệm này?', function () {
+              state.savingsGoals = state.savingsGoals.filter(function (g) { return g.id !== id; });
+              saveState();
+              renderAll();
+              showToast('Đã xóa mục tiêu.');
+            });
+          }
+        });
+      }
+
+      function boot() {
+        initEvents();
+        renderAll();
+        if (storageBlocked) {
+          showToast('Trình duyệt đang chặn lưu tự động. Hãy dùng nút Sao lưu JSON sau khi nhập.');
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
+    })();
+  </script>
+</body>
+</html>
